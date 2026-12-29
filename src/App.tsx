@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Header } from './components/Header';
 import { IntakeWizard } from './components/IntakeWizard';
 import { ReportDashboard } from './components/ReportDashboard';
+import { EvaluatingScreen } from './components/EvaluatingScreen';
 import { DEFAULT_INTAKE_ANSWERS } from './data/presets';
 import { BlastRadiusReport, IntakeAnswers } from './types';
 import { evaluateWithLLM, loadEnvLLMConfig } from './services/llmEvaluator';
@@ -64,6 +65,13 @@ export const App: React.FC = () => {
       <footer className="mt-8 py-4 text-center text-[11px] text-slate-400">
         AIBlastRadius • Open-Source AI &amp; MCP Security Evaluator
       </footer>
+
+      <EvaluatingScreen
+        isVisible={isAnalyzing}
+        sourceSystem={answers.sourceSystem}
+        targetSystem={answers.targetSystem}
+        provider={llmConfig.provider}
+      />
     </div>
   );
 };

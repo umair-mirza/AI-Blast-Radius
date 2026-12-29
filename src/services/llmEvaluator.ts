@@ -50,42 +50,49 @@ export function loadEnvLLMConfig(): LLMConfig {
 }
 
 function buildSystemPrompt(answers: IntakeAnswers): string {
-  return `You are a helpful AI Security & Legal Advisor explaining integration risks to a smart, non-technical business or IT team member.
-Evaluate the following AI / MCP / SaaS integration request and output ONLY a valid JSON object matching the exact schema below (no markdown fences, no commentary outside JSON).
+  return `You are a sharp, pragmatic AI Security & Integration Architect advising a business or IT team member.
+Evaluate the user's specific AI / MCP / SaaS integration request below and output ONLY a valid JSON object matching the exact schema (no markdown fences, no commentary outside JSON).
 
 USER INTEGRATION REQUEST:
 ${JSON.stringify(answers, null, 2)}
+
+CRITICAL FACT-CHECKING & CONTEXT INSTRUCTIONS:
+1. ALWAYS anchor your analysis in the EXACT products, platforms, and systems named by the user ("sourceSystem", "targetSystem", "useCaseSummary", "authDescription"). Never give generic advice that ignores what they named.
+2. FACT-CHECK EVERY TECHNICAL ASSUMPTION THE USER MADE against how the named product ACTUALLY works in real life!
+   - Pay special attention to authentication, API keys, permission scopes, and MCP availability.
+   - Example: If the user says they will use a "read-only API key" for ShareFile, SharePoint, Jira, etc., check whether that specific platform actually supports permission-scoped static API keys! (e.g., Citrix ShareFile uses OAuth 2.0 client ID/secret tied to a user/account's role rather than simple permission-scoped read-only API keys; Microsoft SharePoint / Graph does not support static API keys and requires Entra ID OAuth + Sites.Selected scoping; personal access tokens often inherit full user write permissions.)
+   - Whenever the user's stated setup relies on a feature the named system does NOT support, or behaves differently in reality, call it out DIRECTLY inside "executiveVerdict", make it the #1 item in "dangers", reflect it on the Trust Bridge / Threat Pin in "whiteboardNodes", and give the real vendor-supported alternative in "bestPractices" and "nextSteps"!
 
 REQUIRED JSON SCHEMA:
 {
   "overallScore": number (integer 10 to 99 representing risk level),
   "blastTier": "Low Risk" | "Medium Risk" | "High Risk" | "Critical Risk",
   "severity": "low" | "moderate" | "high" | "critical",
-  "executiveVerdict": "ONE short, plain-English sentence (max 22 words) summarizing the main risk and whether it is safe to proceed.",
-  "topTakeaway": "ONE short, plain-English sentence (max 16 words) naming the single best fix.",
-  "attackChainSteps": ["Short step 1 (max 12 words)", "Short step 2 (max 12 words)", "Short step 3 (max 12 words)", "Short step 4 (max 12 words)"],
+  "executiveVerdict": "1-2 short, plain-English sentences (max 32 words) naming the user's specific system and calling out any false platform assumption or main risk.",
+  "topTakeaway": "ONE short, plain-English sentence (max 20 words) naming the single best fix tailored to the named system.",
+  "attackChainSteps": ["Short step 1 referencing the named system (max 14 words)", "Short step 2 (max 14 words)", "Short step 3 (max 14 words)", "Short step 4 (max 14 words)"],
   "dangers": [
     {
       "id": "danger-1",
-      "title": "Short, plain-English headline (max 7 words, zero jargon)",
-      "category": "Simple 2-3 word label like File Oversharing, Hidden Prompt Trick, Unapproved Edits, Data Leakage",
+      "title": "Short, plain-English headline referencing the real issue (max 8 words, zero jargon)",
+      "category": "Simple 2-3 word label like Auth Limitation, File Oversharing, Hidden Prompt Trick, Unapproved Edits",
       "severity": "low" | "moderate" | "high" | "critical",
-      "whyDangerous": "1 short, plain-English sentence (max 20 words) explaining why this is risky.",
-      "realisticExploitStory": "1 concrete, everyday example (max 22 words) of how this goes wrong.",
-      "affectedAsset": "Specific system or data affected"
+      "whyDangerous": "1-2 short, plain-English sentences (max 28 words) grounded in the user's exact named system and auth/workflow details.",
+      "realisticExploitStory": "1 concrete, everyday example (max 26 words) using the user's actual named system.",
+      "affectedAsset": "Specific named system or data affected"
     }
   ],
   "whiteboardNodes": [
     {
       "id": "node-actor",
-      "label": "Short node title (max 26 chars)",
+      "label": "Short node title using user's actual system name (max 26 chars)",
       "subtitle": "Simple role or system",
       "zone": "actor" | "ai-runtime" | "bridge" | "target-data",
       "kind": "actor" | "ai-agent" | "mcp-bridge" | "data-system" | "threat-note",
       "riskLevel": "safe" | "low" | "moderate" | "high" | "critical",
-      "protocolOrBadge": "Short simple tag like USER LOGIN, SHARED KEY, API, TOP RISK",
-      "securityNote": "1 short plain-English sentence (max 14 words) on what could go wrong here",
-      "hardenedControl": "1 short plain-English sentence (max 14 words) on how to make this safe"
+      "protocolOrBadge": "Short simple tag reflecting actual vendor auth/protocol",
+      "securityNote": "1 short plain-English sentence (max 16 words) specific to the named system",
+      "hardenedControl": "1 short plain-English sentence (max 16 words) naming the real supported control for this product"
     }
   ],
   "whiteboardEdges": [
@@ -102,17 +109,17 @@ REQUIRED JSON SCHEMA:
   "legalOversight": {
     "status": "required" | "recommended" | "not-required",
     "headline": "Short plain-English verdict on whether Legal needs to review this",
-    "rationale": "1-2 short, plain-English sentences explaining why (privacy, vendor contract, customer data, copyright, etc.).",
+    "rationale": "1-2 short, plain-English sentences referencing the named vendor/data (privacy, vendor contract, customer data, copyright, etc.).",
     "triggeredDomains": ["Simple topic 1", "Simple topic 2"],
-    "questionsForCounsel": ["Short plain question 1?", "Short plain question 2?", "Short plain question 3?"],
+    "questionsForCounsel": ["Short plain question 1 referencing the named vendor?", "Short plain question 2?", "Short plain question 3?"],
     "requiredArtifacts": ["Simple document name 1", "Simple document name 2"]
   },
   "bestPractices": [
     {
       "id": "bp-1",
       "pillar": "Identity & Auth" | "MCP & Tool Sandboxing" | "Data & Prompt Guardrails" | "Telemetry & Kill-Switch",
-      "title": "Short plain-English action title (max 8 words)",
-      "description": "1 short plain-English sentence (max 18 words) explaining how to do it.",
+      "title": "Short plain-English action title tailored to the named product (max 9 words)",
+      "description": "1-2 short plain-English sentences (max 24 words) explaining the actual supported way to configure it safely.",
       "priority": "must-have" | "recommended"
     }
   ],
@@ -121,18 +128,16 @@ REQUIRED JSON SCHEMA:
       "id": "ns-1",
       "phase": "Before Prototype" | "Before Production" | "Ongoing Operations",
       "owner": "Simple team name (e.g., IT, Legal, Security, Your Team)",
-      "action": "1 short plain-English step (max 18 words)",
+      "action": "1 short plain-English step tailored to the named product (max 20 words)",
       "deliverable": "Short concrete outcome"
     }
   ]
 }
 
 IMPORTANT RULES FOR TONE, BREVITY & WHITEBOARD:
-- WRITE IN SIMPLE, EVERYDAY ENGLISH. Avoid security acronyms and jargon like "Confused Deputy", "BOLA", "OWASP LLM01", "ACLs", "Exfiltration", "Non-repudiation", or "Privilege Escalation". Explain things the way you would to a smart coworker outside Security.
-- Keep EVERY field super brief and easy to scan — no paragraphs, no wordiness!
-- Rely on the user's integration description ("useCaseSummary", "sourceSystem", "targetSystem", "archetype") to infer AI hosting and connector runtime details; if not specified, mention key assumptions to check.
+- WRITE IN SIMPLE, EVERYDAY ENGLISH. Avoid unexplained security jargon like "Confused Deputy", "BOLA", "OWASP LLM01", "ACLs", "Exfiltration", or "Non-repudiation".
+- Explicitly weave real-world platform facts & any auth/permission mismatches for the user's named system directly into "executiveVerdict", "dangers", "whiteboardNodes", "bestPractices", and "nextSteps".
 - Assume actions run automatically without human approval UNLESS the user explicitly describes manual review or confirmation inside "useCaseSummary".
-- Evaluate "authDescription" carefully; if blank or uncertain, flag login/permissions as an open risk and suggest a safer approach.
 - Include 5 to 6 whiteboardNodes spanning all 4 zones ("actor", "ai-runtime", "bridge", "target-data") plus 1 "threat-note" node highlighting the top risk.
 - Include 4 to 6 whiteboardEdges connecting valid node IDs.
 - Include 3 concise items in "dangers", 4 concise items in "bestPractices", and 4 concise items in "nextSteps".`;
