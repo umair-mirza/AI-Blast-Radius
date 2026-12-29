@@ -1,6 +1,7 @@
 import React from 'react';
 import { RotateCcw } from 'lucide-react';
 import { LLMConfig } from '../types';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   llmConfig: LLMConfig;
@@ -24,23 +25,14 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Crisp Minimal Brand */}
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Custom Brand Logo */}
         <button
           type="button"
           onClick={onResetToWizard}
-          className="group flex items-center gap-2.5 focus:outline-none"
+          className="group text-left focus:outline-none"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900 shadow-sm transition-transform group-hover:scale-105">
-            <svg viewBox="0 0 28 28" className="h-5 w-5" fill="none">
-              <circle cx="14" cy="14" r="10.5" stroke="#FB7185" strokeWidth="1.5" strokeDasharray="3 2.5" opacity="0.7" />
-              <circle cx="14" cy="14" r="6.5" stroke="#F43F5E" strokeWidth="1.8" />
-              <circle cx="14" cy="14" r="2.8" fill="#F43F5E" />
-            </svg>
-          </div>
-          <span className="font-display text-base font-bold tracking-tight text-slate-900">
-            AI<span className="text-rose-600">BlastRadius</span>
-          </span>
+          <BrandLogo />
         </button>
 
         {/* Minimal Right Controls */}

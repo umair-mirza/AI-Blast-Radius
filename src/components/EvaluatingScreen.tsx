@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, ShieldAlert } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { LLMProviderType } from '../types';
+import { BrandMark } from './BrandLogo';
 
 interface EvaluatingScreenProps {
   isVisible: boolean;
@@ -81,8 +82,8 @@ export const EvaluatingScreen: React.FC<EvaluatingScreenProps> = ({
             />
           </svg>
 
-          <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-lg">
-            <ShieldAlert className="h-7 w-7 text-rose-400" />
+          <div className="relative z-10">
+            <BrandMark size="lg" />
           </div>
         </div>
 
