@@ -49,12 +49,14 @@ export const LiveBlastPreview: React.FC<LiveBlastPreviewProps> = ({
       ? 'Auto Agent'
       : 'SaaS Bridge';
 
-  const authShort: Record<IntakeAnswers['authMechanism'], string> = {
-    'user-oauth': 'User OAuth',
-    'shared-service-account': 'Shared Token',
-    'static-api-key': 'Static Key',
-    'no-auth-local': 'No Auth',
-  };
+  const authText = answers.authDescription.trim();
+  const authLower = authText.toLowerCase();
+  const looksUserScoped =
+    authLower.includes('oauth') ||
+    authLower.includes('sso') ||
+    authLower.includes('own login') ||
+    authLower.includes('per-user') ||
+    authLower.includes('user login');
 
   const capShort: Record<IntakeAnswers['capabilities'], string> = {
     'read-only': 'Read',
@@ -62,7 +64,7 @@ export const LiveBlastPreview: React.FC<LiveBlastPreviewProps> = ({
     'admin-destructive': 'Admin / Exec',
   };
 
-  const isAuthRisky = answers.authMechanism !== 'user-oauth';
+  const isAuthRisky = !looksUserScoped;
   const isWriteRisky = answers.capabilities !== 'read-only';
 
   // Dynamic visual radius for the concentric blast rings
@@ -142,13 +144,6 @@ export const LiveBlastPreview: React.FC<LiveBlastPreviewProps> = ({
                 : 'Single Team'}
             </div>
           </div>
-          <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600">
-            {answers.humanOversight === 'strict-hitl'
-              ? 'HITL'
-              : answers.humanOversight === 'selective-hitl'
-              ? 'Hybrid'
-              : 'Auto'}
-          </span>
         </div>
 
         {/* Connector Line */}
@@ -181,20 +176,11 @@ export const LiveBlastPreview: React.FC<LiveBlastPreviewProps> = ({
               ) : (
                 <Lock className="h-3 w-3 text-emerald-600" />
               )}
-              <span className={isAuthRisky ? 'text-rose-600' : 'text-emerald-700'}>
-                {authShort[answers.authMechanism]}
+              <span className={`truncate ${isAuthRisky ? 'text-rose-600' : 'text-emerald-700'}`}>
+                {authText || 'Auth unspecified'}
               </span>
             </div>
           </div>
-          <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600">
-            {answers.modelHosting === 'public-llm'
-              ? 'Public AI'
-              : answers.modelHosting === 'private-vpc'
-              ? 'VPC AI'
-              : answers.modelHosting === 'vendor-embedded'
-              ? 'SaaS AI'
-              : 'ZDR AI'}
-          </span>
         </div>
 
         {/* Connector Line with Capability Pill */}

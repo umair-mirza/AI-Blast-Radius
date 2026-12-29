@@ -119,6 +119,9 @@ REQUIRED JSON SCHEMA:
 }
 
 IMPORTANT RULES FOR OUTPUT STYLE & WHITEBOARD NODES:
+- Rely on the user's integration description ("useCaseSummary", "sourceSystem", "targetSystem", "archetype") to infer AI hosting and connector runtime details; if not specified, highlight key hosting/data-residency assumptions to verify.
+- Assume actions run autonomously (without human-in-the-loop approval) UNLESS the user explicitly describes manual review, approval, or human confirmation inside "useCaseSummary".
+- Evaluate "authDescription" carefully; if it is blank or says "not sure", treat authentication as an open risk and recommend an appropriate auth pattern.
 - Be ultra-concise, sharp, and punchy (no filler prose! Keep descriptions to 1-2 short sentences max).
 - Include 5 to 6 whiteboardNodes spanning all 4 zones ("actor", "ai-runtime", "bridge", "target-data") plus at least 1 "threat-note" node highlighting the top attack vector.
 - Include 4 to 6 whiteboardEdges connecting valid node IDs.

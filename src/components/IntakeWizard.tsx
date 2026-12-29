@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Bot,
   Check,
-  Cpu,
   Database,
   FileLock2,
   FolderKanban,
@@ -13,7 +12,6 @@ import {
   KeyRound,
   Landmark,
   Layers,
-  Network,
   Palette,
   PlugZap,
   ServerCog,
@@ -25,13 +23,9 @@ import {
 } from 'lucide-react';
 import {
   ActionCapability,
-  AuthMechanism,
-  HumanOversight,
   IntakeAnswers,
   IntegrationArchetype,
   LLMConfig,
-  ModelHosting,
-  NetworkBoundary,
   UserAudience,
 } from '../types';
 import { DATA_CATEGORY_OPTIONS, SCENARIO_PRESETS } from '../data/presets';
@@ -97,17 +91,24 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   };
 
   const liveHeatScore = useMemo(() => {
-    let score = 16;
+    let score = 22;
     if (answers.capabilities === 'read-write') score += 16;
     if (answers.capabilities === 'admin-destructive') score += 30;
-    if (answers.authMechanism === 'shared-service-account') score += 18;
-    if (answers.authMechanism === 'static-api-key') score += 16;
-    if (answers.authMechanism === 'no-auth-local') score += 12;
-    if (answers.humanOversight === 'selective-hitl') score += 10;
-    if (answers.humanOversight === 'fully-autonomous') score += 22;
-    if (answers.modelHosting === 'public-llm') score += 18;
-    if (answers.modelHosting === 'vendor-embedded') score += 9;
+    const authLower = answers.authDescription.toLowerCase();
+    const looksUserScoped =
+      authLower.includes('oauth') ||
+      authLower.includes('sso') ||
+      authLower.includes('own login') ||
+      authLower.includes('per-user') ||
+      authLower.includes('user login');
+    if (authLower.trim() && !looksUserScoped) {
+      score += 18;
+    } else if (!authLower.trim()) {
+      score += 10;
+    }
     if (answers.untrustedInputExposure) score += 15;
+    if (answers.thirdPartyVendorInvolved) score += 10;
+    if (answers.crossBorderOrEU) score += 8;
     if (answers.dataCategories.some((d) => d.includes('Regulated') || d.includes('Secrets'))) {
       score += 18;
     } else if (answers.dataCategories.some((d) => d.includes('PII') || d.includes('Financial'))) {
@@ -121,8 +122,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   const steps = [
     { id: 0, label: 'Blueprint' },
     { id: 1, label: 'Access' },
-    { id: 2, label: 'Data' },
-    { id: 3, label: 'AI & Legal' },
+    { id: 2, label: 'Data & Legal' },
   ];
 
   return (
@@ -134,7 +134,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
             Map your integration
           </h1>
           <span className="hidden text-xs text-slate-400 sm:inline">
-            4 quick steps → threat whiteboard, legal verdict &amp; PDF
+            3 quick steps → threat whiteboard, legal verdict &amp; PDF
           </span>
         </div>
 
@@ -222,7 +222,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
             </div>
 
             <span className="font-mono text-[11px] font-semibold text-slate-400">
-              {step + 1} / 4
+              {step + 1} / 3
             </span>
           </div>
 
@@ -352,21 +352,19 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-3.5 transition-colors focus-within:border-rose-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-rose-500/15">
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label className="font-display text-xs font-bold text-slate-900">
-                      What should it do? <span className="font-normal text-slate-500">(in a few sentences)</span>
-                    </label>
-                    <span className="rounded-full bg-rose-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-600">
-                      Key Input
+                <div>
+                  <label className="mb-2 block font-display text-sm font-bold text-slate-900">
+                    What should it do?{' '}
+                    <span className="font-sans text-xs font-medium text-slate-400">
+                      (in a few sentences)
                     </span>
-                  </div>
+                  </label>
                   <textarea
-                    rows={4}
+                    rows={5}
                     value={answers.useCaseSummary}
                     onChange={(e) => updateField('useCaseSummary', e.target.value)}
                     placeholder="Describe the workflow, what users or agents will ask, what data gets read or modified, and any actions triggered automatically..."
-                    className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-slate-300 focus:outline-none"
+                    className="min-h-[140px] w-full resize-y rounded-2xl border-2 border-slate-200/90 bg-white px-4 py-3.5 text-[15px] leading-relaxed text-slate-900 shadow-sm placeholder:text-slate-400 transition focus:border-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-500/10"
                   />
                 </div>
               </div>
@@ -412,72 +410,16 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                 </div>
 
                 <div>
-                  <div className="mb-2 text-xs font-bold text-slate-700">Authentication Model</div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {(
-                      [
-                        { id: 'user-oauth', title: 'Per-User OAuth (OBO)', hint: 'Inherits user ACLs' },
-                        { id: 'shared-service-account', title: 'Shared Service Account', hint: 'Single backend token' },
-                        { id: 'static-api-key', title: 'Static API Key / PAT', hint: 'Long-lived secret' },
-                        { id: 'no-auth-local', title: 'No Auth / Local Trust', hint: 'Network-only boundary' },
-                      ] as { id: AuthMechanism; title: string; hint: string }[]
-                    ).map((opt) => {
-                      const active = answers.authMechanism === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => updateField('authMechanism', opt.id)}
-                          className={`rounded-2xl border p-3.5 text-left transition ${
-                            active
-                              ? 'border-rose-500 bg-rose-50/70 ring-2 ring-rose-500/15'
-                              : 'border-slate-200 bg-white hover:border-slate-300'
-                          }`}
-                        >
-                          <div className="font-display text-xs font-bold text-slate-900">
-                            {opt.title}
-                          </div>
-                          <div className="mt-0.5 text-[11px] text-slate-500">{opt.hint}</div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-2 text-xs font-bold text-slate-700">Human Approval</div>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {(
-                      [
-                        { id: 'strict-hitl', title: 'Every Action', hint: 'Manual click' },
-                        { id: 'selective-hitl', title: 'Writes Only', hint: 'Auto-read' },
-                        { id: 'fully-autonomous', title: 'Autonomous', hint: 'Unattended' },
-                      ] as { id: HumanOversight; title: string; hint: string }[]
-                    ).map((opt) => {
-                      const active = answers.humanOversight === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => updateField('humanOversight', opt.id)}
-                          className={`rounded-2xl border p-3 text-left transition ${
-                            active
-                              ? 'border-slate-900 bg-slate-900 text-white'
-                              : 'border-slate-200 bg-white hover:border-slate-300'
-                          }`}
-                        >
-                          <div className="font-display text-xs font-bold">{opt.title}</div>
-                          <div
-                            className={`mt-0.5 text-[11px] ${
-                              active ? 'text-slate-300' : 'text-slate-400'
-                            }`}
-                          >
-                            {opt.hint}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <label className="mb-2 block font-display text-sm font-bold text-slate-900">
+                    How does it authenticate?
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={answers.authDescription}
+                    onChange={(e) => updateField('authDescription', e.target.value)}
+                    placeholder="e.g., Each user signs in with their own SSO/login, a shared API key, a service account, or not sure yet..."
+                    className="w-full resize-y rounded-2xl border-2 border-slate-200/90 bg-white px-4 py-3 text-sm leading-relaxed text-slate-900 shadow-sm placeholder:text-slate-400 transition focus:border-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-500/10"
+                  />
                 </div>
               </div>
             )}
@@ -520,144 +462,60 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <div className="mb-2 text-xs font-bold text-slate-700">Audience</div>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {(
-                        [
-                          { id: 'single-team', label: '1 Team' },
-                          { id: 'org-wide', label: 'Org-Wide' },
-                          { id: 'external-customers', label: 'External' },
-                        ] as { id: UserAudience; label: string }[]
-                      ).map((aud) => (
-                        <button
-                          key={aud.id}
-                          type="button"
-                          onClick={() => updateField('audience', aud.id)}
-                          className={`rounded-xl border py-2 text-xs font-bold transition ${
-                            answers.audience === aud.id
-                              ? 'border-slate-900 bg-slate-900 text-white'
-                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                          }`}
-                        >
-                          {aud.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="mb-2 text-xs font-bold text-slate-700">Untrusted Content</div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateField('untrustedInputExposure', !answers.untrustedInputExposure)
-                      }
-                      className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-                        answers.untrustedInputExposure
-                          ? 'border-amber-400 bg-amber-50 text-amber-900'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                      }`}
-                    >
-                      <span>Reads external emails / PDFs?</span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
-                          answers.untrustedInputExposure
-                            ? 'bg-amber-500 text-white'
-                            : 'bg-slate-100 text-slate-500'
-                        }`}
-                      >
-                        {answers.untrustedInputExposure ? 'YES' : 'NO'}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* STEP 3: AI & LEGAL */}
-            {step === 3 && (
-              <div className="space-y-5">
                 <div>
-                  <div className="mb-2 text-xs font-bold text-slate-700">Where does the LLM run?</div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {(
-                      [
-                        { id: 'enterprise-zdr', title: 'Enterprise ZDR', hint: 'No training', icon: Cpu },
-                        { id: 'public-llm', title: 'Public API / App', hint: 'Standard terms', icon: Globe },
-                        { id: 'private-vpc', title: 'Private VPC', hint: 'Self-hosted', icon: ServerCog },
-                        { id: 'vendor-embedded', title: 'Vendor SaaS AI', hint: '3rd-party model', icon: Network },
-                      ] as {
-                        id: ModelHosting;
-                        title: string;
-                        hint: string;
-                        icon: React.FC<{ className?: string }>;
-                      }[]
-                    ).map((m) => {
-                      const Icon = m.icon;
-                      const active = answers.modelHosting === m.id;
-                      return (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => updateField('modelHosting', m.id)}
-                          className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${
-                            active
-                              ? 'border-rose-500 bg-rose-50/70 ring-2 ring-rose-500/15'
-                              : 'border-slate-200 bg-white hover:border-slate-300'
-                          }`}
-                        >
-                          <div
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
-                              active ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'
-                            }`}
-                          >
-                            <Icon className="h-4 w-4" />
-                          </div>
-                          <div>
-                            <div className="font-display text-xs font-bold text-slate-900">
-                              {m.title}
-                            </div>
-                            <div className="text-[11px] text-slate-500">{m.hint}</div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-2 text-xs font-bold text-slate-700">Connector Runtime</div>
+                  <div className="mb-2 text-xs font-bold text-slate-700">Audience</div>
                   <div className="grid grid-cols-3 gap-2">
                     {(
                       [
-                        { id: 'local-desktop', title: 'Local Laptop' },
-                        { id: 'internal-vpc', title: 'Internal VPC' },
-                        { id: 'cloud-bridge', title: 'Cloud / SaaS' },
-                      ] as { id: NetworkBoundary; title: string }[]
-                    ).map((net) => (
+                        { id: 'single-team', label: '1 Team' },
+                        { id: 'org-wide', label: 'Org-Wide' },
+                        { id: 'external-customers', label: 'External' },
+                      ] as { id: UserAudience; label: string }[]
+                    ).map((aud) => (
                       <button
-                        key={net.id}
+                        key={aud.id}
                         type="button"
-                        onClick={() => updateField('networkBoundary', net.id)}
-                        className={`rounded-xl border py-2.5 text-xs font-bold transition ${
-                          answers.networkBoundary === net.id
+                        onClick={() => updateField('audience', aud.id)}
+                        className={`rounded-xl border py-2 text-xs font-bold transition ${
+                          answers.audience === aud.id
                             ? 'border-slate-900 bg-slate-900 text-white'
                             : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                         }`}
                       >
-                        {net.title}
+                        {aud.label}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateField('untrustedInputExposure', !answers.untrustedInputExposure)
+                    }
+                    className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-bold transition ${
+                      answers.untrustedInputExposure
+                        ? 'border-amber-400 bg-amber-50 text-amber-950'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    <span>External files/emails?</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                        answers.untrustedInputExposure
+                          ? 'bg-amber-500 text-white'
+                          : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      {answers.untrustedInputExposure ? 'YES' : 'NO'}
+                    </span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => updateField('crossBorderOrEU', !answers.crossBorderOrEU)}
-                    className={`flex items-center justify-between rounded-2xl border px-3.5 py-3 text-left text-xs font-bold transition ${
+                    className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-bold transition ${
                       answers.crossBorderOrEU
                         ? 'border-indigo-400 bg-indigo-50 text-indigo-950'
                         : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
@@ -680,9 +538,9 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                     onClick={() =>
                       updateField('thirdPartyVendorInvolved', !answers.thirdPartyVendorInvolved)
                     }
-                    className={`flex items-center justify-between rounded-2xl border px-3.5 py-3 text-left text-xs font-bold transition ${
+                    className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-bold transition ${
                       answers.thirdPartyVendorInvolved
-                        ? 'border-amber-400 bg-amber-50 text-amber-950'
+                        ? 'border-rose-400 bg-rose-50 text-rose-950'
                         : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                     }`}
                   >
@@ -690,7 +548,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                     <span
                       className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
                         answers.thirdPartyVendorInvolved
-                          ? 'bg-amber-500 text-white'
+                          ? 'bg-rose-600 text-white'
                           : 'bg-slate-100 text-slate-500'
                       }`}
                     >
@@ -718,7 +576,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
             )}
 
             <div className="flex items-center gap-2">
-              {step < 3 ? (
+              {step < 2 ? (
                 <button
                   type="button"
                   onClick={() => setStep(step + 1)}

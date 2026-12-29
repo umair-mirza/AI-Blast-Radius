@@ -10,28 +10,6 @@ export type ActionCapability =
   | 'read-write'
   | 'admin-destructive';
 
-export type AuthMechanism =
-  | 'user-oauth'
-  | 'shared-service-account'
-  | 'static-api-key'
-  | 'no-auth-local';
-
-export type HumanOversight =
-  | 'strict-hitl'
-  | 'selective-hitl'
-  | 'fully-autonomous';
-
-export type ModelHosting =
-  | 'public-llm'
-  | 'enterprise-zdr'
-  | 'private-vpc'
-  | 'vendor-embedded';
-
-export type NetworkBoundary =
-  | 'local-desktop'
-  | 'internal-vpc'
-  | 'cloud-bridge';
-
 export type UserAudience =
   | 'single-team'
   | 'org-wide'
@@ -45,11 +23,8 @@ export interface IntakeAnswers {
   targetSystem: string;
   useCaseSummary: string;
   capabilities: ActionCapability;
-  authMechanism: AuthMechanism;
-  humanOversight: HumanOversight;
+  authDescription: string;
   dataCategories: string[];
-  modelHosting: ModelHosting;
-  networkBoundary: NetworkBoundary;
   audience: UserAudience;
   untrustedInputExposure: boolean;
   crossBorderOrEU: boolean;

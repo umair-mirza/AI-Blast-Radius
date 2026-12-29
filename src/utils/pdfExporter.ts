@@ -87,11 +87,11 @@ export function exportAssessmentToPdf(
     margin + 108,
     y + 18
   );
-  doc.text(
-    `${answers.capabilities}  |  Auth: ${answers.authMechanism}  |  Oversight: ${answers.humanOversight}  |  LLM: ${answers.modelHosting}`,
-    margin + 108,
-    y + 34
+  const capAuthLine = doc.splitTextToSize(
+    `${answers.capabilities}  |  Auth: ${answers.authDescription.trim() || 'Unspecified'}  |  Audience: ${answers.audience}`,
+    contentWidth - 120
   );
+  doc.text(capAuthLine[0] || answers.capabilities, margin + 108, y + 34);
   const dataLine = doc.splitTextToSize(answers.dataCategories.join(', '), contentWidth - 120);
   doc.text(dataLine[0] || 'Internal Data', margin + 108, y + 50);
 
