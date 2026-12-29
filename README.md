@@ -8,9 +8,8 @@
 
 ## Key Features
 
-- **4-Step Interactive Intake Wizard + 1-Click Real-World Presets**
-  - Prefill realistic org scenarios (*Internal App → SharePoint*, *Custom Billing MCP Server*, *Adobe Creative MCP Bridge*, *Autonomous Support Triage Agent*) or enter custom integration details.
-  - Live **Pre-Flight Heat Signal** reacts in real time as you choose auth mechanisms, write/destructive capabilities, and data classifications.
+- **3-Step Interactive Studio + Live Blast Preview**
+  - Clean, jargon-free intake (`Blueprint` → `Access` → `Data & Legal`) paired with a live animated architecture and blast-radius preview that updates in real time.
 - **Interactive Threat & Trust-Boundary Whiteboard (`@xyflow/react`)**
   - Visualizes your integration across 4 swimlane trust zones (*Initiator → AI Runtime → MCP / Connector Bridge → Crown Jewels*).
   - Toggle live between **Unmitigated Blast Path** (animated attack vectors, pulsing risk rings, sticky threat callouts) and **Hardened Target Blueprint**.

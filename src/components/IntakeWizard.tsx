@@ -19,7 +19,6 @@ import {
   Sparkles,
   UserCheck,
   Users,
-  Wand2,
 } from 'lucide-react';
 import {
   ActionCapability,
@@ -28,7 +27,7 @@ import {
   LLMConfig,
   UserAudience,
 } from '../types';
-import { DATA_CATEGORY_OPTIONS, SCENARIO_PRESETS } from '../data/presets';
+import { DATA_CATEGORY_OPTIONS } from '../data/presets';
 import { LiveBlastPreview } from './LiveBlastPreview';
 
 interface IntakeWizardProps {
@@ -51,13 +50,6 @@ const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
   HeartPulse,
 };
 
-const PRESET_SHORT_LABELS: Record<string, string> = {
-  'saas-knowledge-assistant': 'SaaS Knowledge AI',
-  'custom-mcp-billing': 'Custom Billing MCP',
-  'adobe-external-mcp': 'Adobe MCP',
-  'autonomous-support-triage': 'Email & Jira Bot',
-};
-
 export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   answers,
   onChange,
@@ -67,27 +59,17 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   errorMessage,
 }) => {
   const [step, setStep] = useState<number>(0);
-  const [activePresetId, setActivePresetId] = useState<string | null>(null);
 
   const updateField = <K extends keyof IntakeAnswers>(key: K, value: IntakeAnswers[K]) => {
-    setActivePresetId(null);
     onChange({ ...answers, [key]: value });
   };
 
   const toggleDataCategory = (catId: string) => {
-    setActivePresetId(null);
     const exists = answers.dataCategories.includes(catId);
     const next = exists
       ? answers.dataCategories.filter((c) => c !== catId)
       : [...answers.dataCategories, catId];
     onChange({ ...answers, dataCategories: next.length ? next : ['Public / Marketing Docs'] });
-  };
-
-  const handleLoadPreset = (presetId: string) => {
-    const found = SCENARIO_PRESETS.find((p) => p.id === presetId);
-    if (!found) return;
-    setActivePresetId(presetId);
-    onChange({ ...found.answers });
   };
 
   const liveHeatScore = useMemo(() => {
@@ -127,40 +109,14 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      {/* Compact Studio Top Strip: Title + 1-Click Preset Chips */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="font-display text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-            Map your integration
-          </h1>
-          <span className="hidden text-xs text-slate-400 sm:inline">
-            3 quick steps → threat whiteboard, legal verdict &amp; PDF
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">
-            <Wand2 className="h-3 w-3 text-rose-500" />
-            Presets:
-          </span>
-          {SCENARIO_PRESETS.map((preset) => {
-            const active = activePresetId === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => handleLoadPreset(preset.id)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                }`}
-              >
-                {PRESET_SHORT_LABELS[preset.id] || preset.badge}
-              </button>
-            );
-          })}
-        </div>
+      {/* Compact Studio Top Strip */}
+      <div className="mb-5 flex items-baseline gap-3">
+        <h1 className="font-display text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+          Map your integration
+        </h1>
+        <span className="hidden text-xs text-slate-400 sm:inline">
+          3 quick steps → threat whiteboard, legal verdict &amp; PDF
+        </span>
       </div>
 
       {/* Alerts (only shown if missing key or error) */}
