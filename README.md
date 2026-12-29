@@ -4,6 +4,8 @@
 
 **Evaluate AI, MCP, and SaaS integration requests before they ship.**
 
+![AIBlastRadius Product Walkthrough](./media/aiblastradius-intro.gif)
+
 **AIBlastRadius** is an open-source React application that helps business teams, engineers, IT, and security reviewers quickly understand the security implications, real-world risks, legal oversight requirements, and concrete next steps of proposed AI integrations — complete with an interactive **Blast View vs. Hardened** architecture whiteboard and downloadable PDF report.
 
 ---

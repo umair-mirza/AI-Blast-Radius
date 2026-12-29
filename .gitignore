@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+media/*
+!media/aiblastradius-intro.gif
 *.local
 
 # Environment variables (never commit real API keys!)
