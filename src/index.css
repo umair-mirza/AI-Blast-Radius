@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F8FAFC;
+    background-image:
+      radial-gradient(at 15% 0%, rgba(254, 226, 226, 0.35) 0px, transparent 42%),
+      radial-gradient(at 85% 0%, rgba(224, 242, 254, 0.45) 0px, transparent 42%);
+    background-attachment: fixed;
+    color: #0F172A;
+  }
+}
+
+.studio-dot-grid {
+  background-color: #FFFFFF;
+  background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Crisp FigJam-style React Flow controls */
+.react-flow__attribution {
+  display: none !important;
+}
+
+.react-flow__controls {
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(8px);
+}
+
+.react-flow__controls-button {
+  border-bottom: 1px solid #F1F5F9 !important;
+  background: transparent !important;
+  fill: #334155 !important;
+  width: 30px !important;
+  height: 30px !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #F8FAFC !important;
+}
+
+@keyframes dashdraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animated-threat-edge path {
+  stroke-dasharray: 6 5;
+  animation: dashdraw 0.85s linear infinite;
+}
+
+@keyframes rippleExpand {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.blast-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rippleExpand 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.blast-ripple-delayed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rippleExpand 2.6s cubic-bezier(0.16, 1, 0.3, 1) 1.3s infinite;
+}
