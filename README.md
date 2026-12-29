@@ -1,47 +1,50 @@
 # AIBlastRadius
 
-**Before IT or Security says "No" — map the blast radius first.**
+[![License: MIT](https://img.shields.io/badge/License-MIT-slate.svg)](./LICENSE)
 
-**AIBlastRadius** is an open-source React application for evaluating **AI, Model Context Protocol (MCP), and SaaS integration requests** (such as connecting an internal portal to **SharePoint**, building a custom **MCP server** over internal databases, or connecting desktop agents to external MCP servers like **Adobe**).
+**Evaluate AI, MCP, and SaaS integration requests before they ship.**
+
+**AIBlastRadius** is an open-source React application that helps business teams, engineers, IT, and security reviewers quickly understand the security implications, real-world risks, legal oversight requirements, and concrete next steps of proposed AI integrations — complete with an interactive **Blast View vs. Hardened** architecture whiteboard and downloadable PDF report.
 
 ---
 
-## Key Features
+## Features
 
 - **3-Step Interactive Studio + Live Blast Preview**
   - Clean, jargon-free intake (`Blueprint` → `Access` → `Data & Legal`) paired with a live animated architecture and blast-radius preview that updates in real time.
-- **Interactive Threat & Trust-Boundary Whiteboard (`@xyflow/react`)**
-  - Visualizes your integration across 4 swimlane trust zones (*Initiator → AI Runtime → MCP / Connector Bridge → Crown Jewels*).
-  - Toggle live between **Unmitigated Blast Path** (animated attack vectors, pulsing risk rings, sticky threat callouts) and **Hardened Target Blueprint**.
-  - Drag cards, zoom/pan, and click any component to inspect its security exposure and required architectural control.
-- **Security Implications & Realistic Exploit Stories**
-  - Explains *why* a setup is dangerous in plain English alongside concrete exploit scenarios (Indirect Prompt Injection, SharePoint Permission Flattening, Confused Deputy Service Accounts, MCP Tool Schema Poisoning).
-- **Legal, Privacy & Compliance Oversight Verdict**
-  - Determines whether **Formal Legal Oversight is Required, Recommended, or Not Required**, flagging GDPR / EU AI Act triggers, Sub-Processor DPAs, Zero-Data-Retention clauses, and IP/licensing questions to bring to Counsel.
-- **1-Click Vector PDF Assessment Export (`jsPDF`)**
-  - Generates a multi-page architectural review dossier complete with a drawn trust-boundary flow diagram, blast score, legal verdict, best practices, and sign-off checklist ready to attach to Jira / ServiceNow tickets.
+  - Hoverable Integration Type examples covering SaaS integrations, custom MCP servers, 3rd-party MCP servers, RAG pipelines, and autonomous agents.
+- **Interactive Security Whiteboard (`@xyflow/react`)**
+  - Spacious **2D Flow** and **Vertical** layouts showing how data flows across *Initiator → AI Runtime → Trust Bridge → Target Data*.
+  - Toggle live between **Blast View** (animated red risk paths and vulnerabilities) and **Hardened** (visible `+ CONTROL ADDED` security guardrails on every node and neutralized threat pins).
+- **Plain-English Reporting (`What Could Go Wrong` | `Legal Check` | `Next Steps`)**
+  - Color-coded step-by-step blast escalation sequence, expandable real-world exploit examples, product-specific assumption checks, legal/privacy sign-off determination, and an interactive checklist.
+- **Multi-Provider LLM Support with Automatic Fallback**
+  - Supports **Google Gemini**, **OpenAI**, **Anthropic**, and **OpenAI-Compatible** endpoints, with automatic 3–4 model fallback per provider on 404/429/503 responses plus custom `VITE_LLM_MODEL` override.
+- **1-Click PDF Assessment Export (`jsPDF`)**
+  - Exports a clean multi-page PDF dossier with the risk score, vector flow diagram, legal verdict, best practices, and sign-off checklist.
 
 ---
 
-## Local Setup & Configuration
+## Local Setup
 
-1. **Install dependencies:**
+1. **Clone & install dependencies:**
    ```bash
-   cd aiblastradius
+   git clone https://github.com/umair-mirza/AI-Blast-Radius.git
+   cd AI-Blast-Radius
    npm install
    ```
 
 2. **Configure your `.env` API Key (Required):**
-   Copy `.env.example` to `.env` and add your LLM provider API key:
    ```bash
    cp .env.example .env
    ```
 
+   Edit `.env` and add your LLM API key:
    ```env
    VITE_LLM_PROVIDER=gemini          # gemini | openai | anthropic | openai-compatible
-   VITE_LLM_API_KEY=your_key_here    # Or VITE_GEMINI_API_KEY / VITE_OPENAI_API_KEY / VITE_ANTHROPIC_API_KEY
-   VITE_LLM_MODEL=gemini-3.5-flash-lite # Optional override
-   VITE_LLM_BASE_URL=                # Optional custom endpoint when using openai-compatible
+   VITE_LLM_API_KEY=your_key_here
+   VITE_LLM_MODEL=                   # Optional: pin a custom model (otherwise uses automatic fallback chain)
+   VITE_LLM_BASE_URL=                # Optional: only needed for openai-compatible endpoints
    ```
 
 3. **Run locally:**
@@ -49,8 +52,18 @@
    npm run dev
    ```
 
+> **Note:** Keep `.env` strictly local (it is gitignored). Do not build and deploy static bundles with secret `VITE_LLM_API_KEY` values to public hosts.
+
+---
+
+## Contributing & Security
+
+- Read [CONTRIBUTING.md](./CONTRIBUTING.md) to get started with PRs and improvements.
+- Read [SECURITY.md](./SECURITY.md) for responsible disclosure and self-hosting security guidance.
+- Participation is governed by our [Code of Conduct](./CODE_OF_CONDUCT.md).
+
 ---
 
 ## License
 
-MIT — Built for open-source security, IT, and AI platform teams.
+This project is open source and licensed under the **[MIT License](./LICENSE)** — Copyright © 2026 Umair Mirza and AIBlastRadius Contributors.

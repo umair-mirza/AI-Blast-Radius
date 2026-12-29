@@ -3,6 +3,26 @@
   "private": false,
   "version": "1.0.0",
   "description": "Open-source interactive evaluator & threat whiteboard for AI, MCP, and SaaS integration requests.",
+  "license": "MIT",
+  "author": "Umair Mirza",
+  "homepage": "https://github.com/umair-mirza/AI-Blast-Radius#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/umair-mirza/AI-Blast-Radius.git"
+  },
+  "bugs": {
+    "url": "https://github.com/umair-mirza/AI-Blast-Radius/issues"
+  },
+  "keywords": [
+    "ai-security",
+    "mcp",
+    "model-context-protocol",
+    "threat-modeling",
+    "blast-radius",
+    "governance",
+    "react",
+    "open-source"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",

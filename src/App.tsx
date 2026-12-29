@@ -62,8 +62,26 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      <footer className="mt-8 py-4 text-center text-[11px] text-slate-400">
-        AIBlastRadius • Open-Source AI &amp; MCP Security Evaluator
+      <footer className="mt-8 border-t border-slate-200/70 bg-white/70 py-4 text-center text-xs text-slate-500">
+        <span>AIBlastRadius</span>
+        <span className="mx-2 text-slate-300">•</span>
+        <a
+          href="https://github.com/umair-mirza/AI-Blast-Radius/blob/main/LICENSE"
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-slate-600 transition hover:text-slate-950"
+        >
+          MIT License
+        </a>
+        <span className="mx-2 text-slate-300">•</span>
+        <a
+          href="https://github.com/umair-mirza/AI-Blast-Radius"
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-slate-600 transition hover:text-slate-950"
+        >
+          Open Source on GitHub
+        </a>
       </footer>
 
       <EvaluatingScreen
