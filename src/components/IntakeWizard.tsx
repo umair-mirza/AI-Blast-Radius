@@ -132,9 +132,16 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
       )}
 
       {errorMessage && (
-        <div className="mb-5 flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600" />
-          <span>{errorMessage}</span>
+        <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+          <div className="space-y-1">
+            <p className="font-medium leading-relaxed">{errorMessage}</p>
+            <p className="text-[11px] text-rose-700/90">
+              You can pin any specific model in <code className="font-mono font-bold">.env</code>{' '}
+              using <code className="font-mono font-bold">VITE_LLM_MODEL=your-model-name</code>{' '}
+              and restart <code className="font-mono font-bold">npm run dev</code>.
+            </p>
+          </div>
         </div>
       )}
 

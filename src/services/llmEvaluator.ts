@@ -1,5 +1,21 @@
 import { BlastRadiusReport, IntakeAnswers, LLMConfig, LLMProviderType } from '../types';
 
+export const PROVIDER_DEFAULT_MODELS: Record<LLMProviderType, string[]> = {
+  gemini: [
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-3-flash-preview',
+    'gemini-2.5-flash-lite',
+  ],
+  openai: ['gpt-4.1-mini', 'gpt-4o-mini', 'gpt-4.1'],
+  anthropic: [
+    'claude-sonnet-4-20250514',
+    'claude-3-7-sonnet-latest',
+    'claude-3-5-haiku-latest',
+  ],
+  'openai-compatible': ['gpt-4o-mini', 'gpt-4.1-mini', 'openai/gpt-4o-mini'],
+};
+
 export function loadEnvLLMConfig(): LLMConfig {
   const env = import.meta.env;
   const envGenericKey = (env.VITE_LLM_API_KEY as string | undefined)?.trim() || '';
@@ -24,17 +40,10 @@ export function loadEnvLLMConfig(): LLMConfig {
     }
   }
 
-  const defaultModels: Record<LLMProviderType, string> = {
-    gemini: 'gemini-3.5-flash-lite',
-    openai: 'gpt-4o-mini',
-    anthropic: 'claude-3-5-sonnet-latest',
-    'openai-compatible': 'gpt-4o-mini',
-  };
-
   return {
     provider,
     apiKey,
-    model: (env.VITE_LLM_MODEL as string | undefined)?.trim() || defaultModels[provider],
+    model: (env.VITE_LLM_MODEL as string | undefined)?.trim() || '',
     baseUrl:
       (env.VITE_LLM_BASE_URL as string | undefined)?.trim() || 'https://openrouter.ai/api/v1',
   };
@@ -59,7 +68,7 @@ REQUIRED JSON SCHEMA:
     {
       "id": "danger-1",
       "title": "Specific technical & plain-English danger title",
-      "category": "e.g., OWASP LLM01 / Confused Deputy / MCP Tool Poisoning / SharePoint Oversharing",
+      "category": "e.g., OWASP LLM01 / Confused Deputy / MCP Tool Poisoning / Oversharing",
       "severity": "low" | "moderate" | "high" | "critical",
       "whyDangerous": "Clear explanation of WHY this specific setup is dangerous",
       "realisticExploitStory": "Concrete, vivid scenario of how this goes wrong in real life",
@@ -147,21 +156,41 @@ function extractJsonObject(raw: string): Record<string, unknown> {
   }
 }
 
-export async function evaluateWithLLM(
-  answers: IntakeAnswers,
-  config: LLMConfig
-): Promise<BlastRadiusReport> {
-  if (!config.apiKey.trim()) {
-    throw new Error(
-      'Missing API key in .env! Copy .env.example to .env, set VITE_LLM_API_KEY (and optional VITE_LLM_PROVIDER), then restart npm run dev.'
-    );
+class ModelCallError extends Error {
+  status: number;
+  retryable: boolean;
+
+  constructor(message: string, status: number, retryable: boolean) {
+    super(message);
+    this.status = status;
+    this.retryable = retryable;
   }
+}
 
-  const prompt = buildSystemPrompt(answers);
-  let rawText = '';
+function isRetryableStatus(status: number): boolean {
+  // Retry next fallback model on 404 (deprecated/unavailable model), 429 (quota/rate limit), or 5xx (overloaded/high demand)
+  return status === 404 || status === 429 || status >= 500;
+}
 
+function extractApiErrorSummary(errBody: string): string {
+  try {
+    const parsed = JSON.parse(errBody);
+    const msg = parsed?.error?.message || parsed?.message;
+    if (typeof msg === 'string' && msg.trim()) {
+      return msg.trim().slice(0, 180);
+    }
+  } catch {
+    // Fallback to raw text
+  }
+  return errBody.trim().slice(0, 180);
+}
+
+async function callSingleModel(
+  prompt: string,
+  config: LLMConfig,
+  model: string
+): Promise<string> {
   if (config.provider === 'gemini') {
-    const model = config.model || 'gemini-3.5-flash-lite';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
     )}:generateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
@@ -180,11 +209,18 @@ export async function evaluateWithLLM(
 
     if (!res.ok) {
       const errBody = await res.text();
-      throw new Error(`Gemini API error (${res.status}): ${errBody.slice(0, 240)}`);
+      throw new ModelCallError(
+        `${model} (${res.status}): ${extractApiErrorSummary(errBody)}`,
+        res.status,
+        isRetryableStatus(res.status)
+      );
     }
+
     const data = await res.json();
-    rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  } else if (config.provider === 'openai' || config.provider === 'openai-compatible') {
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  }
+
+  if (config.provider === 'openai' || config.provider === 'openai-compatible') {
     const base =
       config.provider === 'openai'
         ? 'https://api.openai.com/v1'
@@ -197,7 +233,7 @@ export async function evaluateWithLLM(
         Authorization: `Bearer ${config.apiKey.trim()}`,
       },
       body: JSON.stringify({
-        model: config.model || 'gpt-4o-mini',
+        model,
         temperature: 0.35,
         response_format: { type: 'json_object' },
         messages: [
@@ -213,33 +249,95 @@ export async function evaluateWithLLM(
 
     if (!res.ok) {
       const errBody = await res.text();
-      throw new Error(`LLM API error (${res.status}): ${errBody.slice(0, 240)}`);
+      throw new ModelCallError(
+        `${model} (${res.status}): ${extractApiErrorSummary(errBody)}`,
+        res.status,
+        isRetryableStatus(res.status)
+      );
     }
-    const data = await res.json();
-    rawText = data?.choices?.[0]?.message?.content || '';
-  } else if (config.provider === 'anthropic') {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': config.apiKey.trim(),
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
-      },
-      body: JSON.stringify({
-        model: config.model || 'claude-3-5-sonnet-latest',
-        max_tokens: 4096,
-        temperature: 0.35,
-        messages: [{ role: 'user', content: prompt }],
-      }),
-    });
 
-    if (!res.ok) {
-      const errBody = await res.text();
-      throw new Error(`Anthropic API error (${res.status}): ${errBody.slice(0, 240)}`);
-    }
     const data = await res.json();
-    rawText = data?.content?.[0]?.text || '';
+    return data?.choices?.[0]?.message?.content || '';
+  }
+
+  // Anthropic
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': config.apiKey.trim(),
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model,
+      max_tokens: 4096,
+      temperature: 0.35,
+      messages: [{ role: 'user', content: prompt }],
+    }),
+  });
+
+  if (!res.ok) {
+    const errBody = await res.text();
+    throw new ModelCallError(
+      `${model} (${res.status}): ${extractApiErrorSummary(errBody)}`,
+      res.status,
+      isRetryableStatus(res.status)
+    );
+  }
+
+  const data = await res.json();
+  return data?.content?.[0]?.text || '';
+}
+
+export async function evaluateWithLLM(
+  answers: IntakeAnswers,
+  config: LLMConfig
+): Promise<BlastRadiusReport> {
+  if (!config.apiKey.trim()) {
+    throw new Error(
+      'Missing API key in .env! Copy .env.example to .env, set VITE_LLM_API_KEY (and optional VITE_LLM_MODEL), then restart npm run dev.'
+    );
+  }
+
+  const prompt = buildSystemPrompt(answers);
+
+  // Build deduplicated ordered list: custom VITE_LLM_MODEL first (if provided), then provider's 3+ defaults
+  const defaults = PROVIDER_DEFAULT_MODELS[config.provider] || PROVIDER_DEFAULT_MODELS.gemini;
+  const candidateModels = Array.from(
+    new Set([config.model.trim(), ...defaults].filter(Boolean))
+  );
+
+  let rawText = '';
+  let usedModel = candidateModels[0];
+  const attemptErrors: string[] = [];
+
+  for (const candidate of candidateModels) {
+    try {
+      rawText = await callSingleModel(prompt, config, candidate);
+      usedModel = candidate;
+      break;
+    } catch (err) {
+      if (err instanceof ModelCallError) {
+        attemptErrors.push(err.message);
+        if (!err.retryable) {
+          throw new Error(
+            `${config.provider.toUpperCase()} error — ${err.message}. Verify your API key or set a custom model via VITE_LLM_MODEL in .env.`
+          );
+        }
+        // Retryable (404 unavailable/deprecated, 429 rate-limit, 503 high demand) -> try next model
+        continue;
+      }
+      attemptErrors.push(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  if (!rawText) {
+    const triedList = candidateModels.join(' → ');
+    const lastReason = attemptErrors[attemptErrors.length - 1] || 'Provider temporarily unavailable';
+    throw new Error(
+      `All fallback models failed (${triedList}). Last error: ${lastReason}. Tip: Set a custom available model via VITE_LLM_MODEL=<model-id> in your .env file and restart npm run dev.`
+    );
   }
 
   const parsed = extractJsonObject(rawText) as Partial<BlastRadiusReport>;
@@ -260,7 +358,7 @@ export async function evaluateWithLLM(
 
   return {
     generatedAt: new Date().toISOString(),
-    evaluatedBy: `${config.provider.toUpperCase()} (${config.model})`,
+    evaluatedBy: `${config.provider.toUpperCase()} (${usedModel})`,
     overallScore: score,
     blastTier:
       parsed.blastTier ||

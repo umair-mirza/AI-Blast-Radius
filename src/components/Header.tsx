@@ -59,7 +59,9 @@ export const Header: React.FC<HeaderProps> = ({
           <div
             title={
               isKeyConfigured
-                ? `Model: ${llmConfig.model}`
+                ? llmConfig.model
+                  ? `Custom model: ${llmConfig.model}`
+                  : 'Using automatic multi-model fallback chain (set VITE_LLM_MODEL in .env to pin a custom model)'
                 : 'Add VITE_LLM_API_KEY in .env and restart dev server'
             }
             className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${
