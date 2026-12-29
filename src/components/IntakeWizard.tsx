@@ -58,7 +58,7 @@ const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
 };
 
 const PRESET_SHORT_LABELS: Record<string, string> = {
-  'sharepoint-internal-app': 'SharePoint AI',
+  'saas-knowledge-assistant': 'SaaS Knowledge AI',
   'custom-mcp-billing': 'Custom Billing MCP',
   'adobe-external-mcp': 'Adobe MCP',
   'autonomous-support-triage': 'Email & Jira Bot',
@@ -190,7 +190,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
         </div>
 
         {/* RIGHT: Clean, Spacious, Low-Text Interactive Card Deck */}
-        <div className="flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card lg:col-span-7">
+        <div className="flex flex-col justify-between overflow-visible rounded-3xl border border-slate-200/90 bg-white shadow-card lg:col-span-7">
           {/* Clean Non-Truncating Pill Stepper */}
           <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
             <div className="flex items-center gap-1.5">
@@ -232,43 +232,82 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
             {step === 0 && (
               <div className="space-y-5">
                 <div>
-                  <div className="mb-2.5 text-xs font-bold text-slate-700">Integration Type</div>
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-700">Integration Type</span>
+                    <span className="text-[11px] text-slate-400">Hover for examples</span>
+                  </div>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                     {(
                       [
-                        { id: 'saas-connector', label: 'SaaS / SharePoint', icon: Layers },
-                        { id: 'custom-mcp', label: 'Custom MCP Server', icon: ServerCog },
-                        { id: 'external-mcp', label: '3rd-Party MCP', icon: PlugZap },
-                        { id: 'rag-pipeline', label: 'RAG / Vector Sync', icon: Database },
-                        { id: 'autonomous-agent', label: 'Autonomous Agent', icon: Bot },
+                        {
+                          id: 'saas-connector',
+                          label: 'SaaS Integration',
+                          icon: Layers,
+                          examples: 'e.g., SharePoint, Google Drive, Salesforce, Slack, ServiceNow',
+                        },
+                        {
+                          id: 'custom-mcp',
+                          label: 'Custom MCP Server',
+                          icon: ServerCog,
+                          examples: 'e.g., Internal REST APIs, Postgres/SQL DBs, billing or ERP tools',
+                        },
+                        {
+                          id: 'external-mcp',
+                          label: '3rd-Party MCP',
+                          icon: PlugZap,
+                          examples: 'e.g., Adobe, GitHub, Figma, Notion, or Linear MCP servers',
+                        },
+                        {
+                          id: 'rag-pipeline',
+                          label: 'RAG / Vector Sync',
+                          icon: Database,
+                          examples: 'e.g., Indexing wikis, Confluence, or PDFs for AI search & Q&A',
+                        },
+                        {
+                          id: 'autonomous-agent',
+                          label: 'Autonomous Agent',
+                          icon: Bot,
+                          examples: 'e.g., Bots triggered by emails, Jira tickets, or webhooks',
+                        },
                       ] as {
                         id: IntegrationArchetype;
                         label: string;
                         icon: React.FC<{ className?: string }>;
+                        examples: string;
                       }[]
                     ).map((item) => {
                       const Icon = item.icon;
                       const active = answers.archetype === item.id;
                       return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => updateField('archetype', item.id)}
-                          className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left transition ${
-                            active
-                              ? 'border-rose-500 bg-rose-50/70 text-slate-900 ring-2 ring-rose-500/15'
-                              : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-                          }`}
-                        >
-                          <div
-                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                              active ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'
+                        <div key={item.id} className="group relative">
+                          <button
+                            type="button"
+                            onClick={() => updateField('archetype', item.id)}
+                            className={`flex w-full items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left transition ${
+                              active
+                                ? 'border-rose-500 bg-rose-50/70 text-slate-900 ring-2 ring-rose-500/15'
+                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                             }`}
                           >
-                            <Icon className="h-3.5 w-3.5" />
+                            <div
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                                active ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'
+                              }`}
+                            >
+                              <Icon className="h-3.5 w-3.5" />
+                            </div>
+                            <span className="text-xs font-bold leading-tight">{item.label}</span>
+                          </button>
+
+                          {/* Hover Tooltip with Examples */}
+                          <div className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 w-56 -translate-x-1/2 translate-y-1 rounded-xl bg-slate-900 px-3 py-2 text-[11px] leading-snug text-slate-100 opacity-0 shadow-xl transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                            <div className="font-mono text-[9px] font-bold uppercase tracking-wider text-rose-400">
+                              Examples
+                            </div>
+                            <div className="mt-0.5 text-slate-200">{item.examples}</div>
+                            <div className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-slate-900" />
                           </div>
-                          <span className="text-xs font-bold leading-tight">{item.label}</span>
-                        </button>
+                        </div>
                       );
                     })}
                   </div>
@@ -295,7 +334,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                       type="text"
                       value={answers.targetSystem}
                       onChange={(e) => updateField('targetSystem', e.target.value)}
-                      placeholder="e.g., SharePoint, Adobe MCP, Postgres"
+                      placeholder="e.g., Cloud Drive, Adobe MCP, Postgres"
                       className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
                     />
                   </div>
@@ -310,7 +349,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                       type="text"
                       value={answers.projectName}
                       onChange={(e) => updateField('projectName', e.target.value)}
-                      placeholder="e.g., AskPortal SharePoint Brain"
+                      placeholder="e.g., Internal Knowledge Copilot"
                       className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
                     />
                   </div>
@@ -336,7 +375,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                     rows={2}
                     value={answers.useCaseSummary}
                     onChange={(e) => updateField('useCaseSummary', e.target.value)}
-                    placeholder="e.g., Let employees ask questions over SharePoint folders and draft summary pages."
+                    placeholder="e.g., Let employees search internal docs and draft summary pages."
                     className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
                   />
                 </div>
@@ -674,7 +713,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
           </div>
 
           {/* Crisp Footer Actions */}
-          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/50 px-6 py-4">
+          <div className="flex items-center justify-between rounded-b-3xl border-t border-slate-100 bg-slate-50/50 px-6 py-4">
             {step > 0 ? (
               <button
                 type="button"

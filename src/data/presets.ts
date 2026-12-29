@@ -11,7 +11,7 @@ export interface ScenarioPreset {
 
 export const DATA_CATEGORY_OPTIONS = [
   { id: 'Public / Marketing Docs', label: 'Public / Marketing Docs', riskWeight: 5, icon: 'Globe' },
-  { id: 'Internal Wiki & SharePoint Sites', label: 'Internal Wiki & SharePoint', riskWeight: 18, icon: 'FolderKanban' },
+  { id: 'Internal Docs & Wikis', label: 'Internal Docs & Wikis', riskWeight: 18, icon: 'FolderKanban' },
   { id: 'Employee PII & HR Records', label: 'Employee PII / HR', riskWeight: 28, icon: 'Users' },
   { id: 'Customer PII & Support Tickets', label: 'Customer PII / CRM', riskWeight: 30, icon: 'UserCheck' },
   { id: 'Financial, Billing & Contracts', label: 'Financial / Contracts', riskWeight: 32, icon: 'Landmark' },
@@ -22,24 +22,24 @@ export const DATA_CATEGORY_OPTIONS = [
 
 export const SCENARIO_PRESETS: ScenarioPreset[] = [
   {
-    id: 'sharepoint-internal-app',
-    badge: 'SaaS + SharePoint',
-    title: 'Internal App → SharePoint AI Assistant',
-    tagline: 'Connect an internal employee portal to Microsoft SharePoint libraries so an LLM can answer policy & project questions.',
+    id: 'saas-knowledge-assistant',
+    badge: 'SaaS Knowledge',
+    title: 'Internal App → Cloud Workspace AI Assistant',
+    tagline: 'Connect an internal employee portal to company document libraries so an LLM can answer policy & project questions.',
     accentColor: 'sky',
     answers: {
-      projectName: 'AskPortal SharePoint Brain',
+      projectName: 'AskPortal Knowledge Brain',
       requesterTeam: 'Internal Platform & PeopleOps',
       archetype: 'saas-connector',
       sourceSystem: 'Internal Employee Portal (React/Node)',
-      targetSystem: 'Microsoft SharePoint Online & Graph API',
+      targetSystem: 'Enterprise Document Workspace & Graph API',
       useCaseSummary:
-        'Allow employees inside our internal portal to ask natural-language questions across SharePoint document libraries, project folders, and onboarding decks, and draft summary pages back into team sites.',
+        'Allow employees inside our internal portal to ask natural-language questions across company document libraries, project folders, and onboarding decks, and draft summary pages back into team spaces.',
       capabilities: 'read-write',
       authMechanism: 'shared-service-account',
       humanOversight: 'selective-hitl',
       dataCategories: [
-        'Internal Wiki & SharePoint Sites',
+        'Internal Docs & Wikis',
         'Employee PII & HR Records',
         'Financial, Billing & Contracts',
       ],
@@ -101,7 +101,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
       dataCategories: [
         'Public / Marketing Docs',
         'Creative IP & Brand Assets',
-        'Internal Wiki & SharePoint Sites',
+        'Internal Docs & Wikis',
       ],
       modelHosting: 'vendor-embedded',
       networkBoundary: 'cloud-bridge',
@@ -130,7 +130,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
       humanOversight: 'fully-autonomous',
       dataCategories: [
         'Customer PII & Support Tickets',
-        'Internal Wiki & SharePoint Sites',
+        'Internal Docs & Wikis',
       ],
       modelHosting: 'enterprise-zdr',
       networkBoundary: 'cloud-bridge',
@@ -152,7 +152,7 @@ export const DEFAULT_INTAKE_ANSWERS: IntakeAnswers = {
   capabilities: 'read-only',
   authMechanism: 'user-oauth',
   humanOversight: 'strict-hitl',
-  dataCategories: ['Internal Wiki & SharePoint Sites'],
+  dataCategories: ['Internal Docs & Wikis'],
   modelHosting: 'enterprise-zdr',
   networkBoundary: 'internal-vpc',
   audience: 'single-team',
