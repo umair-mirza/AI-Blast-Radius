@@ -25,7 +25,7 @@ export function loadEnvLLMConfig(): LLMConfig {
   }
 
   const defaultModels: Record<LLMProviderType, string> = {
-    gemini: 'gemini-2.5-flash',
+    gemini: 'gemini-3.5-flash-lite',
     openai: 'gpt-4o-mini',
     anthropic: 'claude-3-5-sonnet-latest',
     'openai-compatible': 'gpt-4o-mini',
@@ -161,7 +161,7 @@ export async function evaluateWithLLM(
   let rawText = '';
 
   if (config.provider === 'gemini') {
-    const model = config.model || 'gemini-2.5-flash';
+    const model = config.model || 'gemini-3.5-flash-lite';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
     )}:generateContent?key=${encodeURIComponent(config.apiKey.trim())}`;

@@ -40,7 +40,7 @@
    ```env
    VITE_LLM_PROVIDER=gemini          # gemini | openai | anthropic | openai-compatible
    VITE_LLM_API_KEY=your_key_here    # Or VITE_GEMINI_API_KEY / VITE_OPENAI_API_KEY / VITE_ANTHROPIC_API_KEY
-   VITE_LLM_MODEL=gemini-2.5-flash   # Optional override
+   VITE_LLM_MODEL=gemini-3.5-flash-lite # Optional override
    VITE_LLM_BASE_URL=                # Optional custom endpoint when using openai-compatible
    ```
 
