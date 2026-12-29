@@ -313,7 +313,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
                     <label className="mb-1 block text-[11px] font-bold text-slate-500">
                       Source App / Client
@@ -322,8 +322,8 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                       type="text"
                       value={answers.sourceSystem}
                       onChange={(e) => updateField('sourceSystem', e.target.value)}
-                      placeholder="e.g., Internal HR App, Claude Desktop"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
+                      placeholder="e.g., Internal App, Claude"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div>
@@ -334,23 +334,8 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                       type="text"
                       value={answers.targetSystem}
                       onChange={(e) => updateField('targetSystem', e.target.value)}
-                      placeholder="e.g., Cloud Drive, Adobe MCP, Postgres"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-[11px] font-bold text-slate-500">
-                      Project Name
-                    </label>
-                    <input
-                      type="text"
-                      value={answers.projectName}
-                      onChange={(e) => updateField('projectName', e.target.value)}
-                      placeholder="e.g., Internal Knowledge Copilot"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
+                      placeholder="e.g., Cloud Drive, Adobe MCP"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div>
@@ -361,22 +346,27 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                       type="text"
                       value={answers.requesterTeam}
                       onChange={(e) => updateField('requesterTeam', e.target.value)}
-                      placeholder="e.g., Marketing, Engineering, IT"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
+                      placeholder="e.g., Engineering, IT"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-slate-500">
-                    What should it do? (1–2 sentences)
-                  </label>
+                <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-3.5 transition-colors focus-within:border-rose-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-rose-500/15">
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="font-display text-xs font-bold text-slate-900">
+                      What should it do? <span className="font-normal text-slate-500">(in a few sentences)</span>
+                    </label>
+                    <span className="rounded-full bg-rose-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-600">
+                      Key Input
+                    </span>
+                  </div>
                   <textarea
-                    rows={2}
+                    rows={4}
                     value={answers.useCaseSummary}
                     onChange={(e) => updateField('useCaseSummary', e.target.value)}
-                    placeholder="e.g., Let employees search internal docs and draft summary pages."
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
+                    placeholder="Describe the workflow, what users or agents will ask, what data gets read or modified, and any actions triggered automatically..."
+                    className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-slate-300 focus:outline-none"
                   />
                 </div>
               </div>
