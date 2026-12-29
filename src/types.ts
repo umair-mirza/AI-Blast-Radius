@@ -109,7 +109,7 @@ export interface BlastRadiusReport {
   generatedAt: string;
   evaluatedBy: string;
   overallScore: number; // 0 - 100
-  blastTier: 'Contained Spark' | 'Controlled Detonation' | 'High Blast Radius' | 'Critical Meltdown';
+  blastTier: string;
   severity: RiskSeverity;
   executiveVerdict: string;
   topTakeaway: string;

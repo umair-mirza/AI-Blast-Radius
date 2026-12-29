@@ -50,42 +50,42 @@ export function loadEnvLLMConfig(): LLMConfig {
 }
 
 function buildSystemPrompt(answers: IntakeAnswers): string {
-  return `You are Principal AI Security Architect & Technology Legal Counsel for an enterprise Security & IT Architecture Review Board.
-Evaluate the following AI / MCP / SaaS integration request submitted by a user and output ONLY a valid JSON object matching the exact schema below (no markdown fences, no commentary outside JSON).
+  return `You are a helpful AI Security & Legal Advisor explaining integration risks to a smart, non-technical business or IT team member.
+Evaluate the following AI / MCP / SaaS integration request and output ONLY a valid JSON object matching the exact schema below (no markdown fences, no commentary outside JSON).
 
 USER INTEGRATION REQUEST:
 ${JSON.stringify(answers, null, 2)}
 
 REQUIRED JSON SCHEMA:
 {
-  "overallScore": number (integer 10 to 99 representing blast radius risk),
-  "blastTier": "Contained Spark" | "Controlled Detonation" | "High Blast Radius" | "Critical Meltdown",
+  "overallScore": number (integer 10 to 99 representing risk level),
+  "blastTier": "Low Risk" | "Medium Risk" | "High Risk" | "Critical Risk",
   "severity": "low" | "moderate" | "high" | "critical",
-  "executiveVerdict": "2-3 crisp sentences explaining the core risk posture and conditional approval stance.",
-  "topTakeaway": "1 punchy sentence highlighting the #1 highest-leverage architectural fix.",
-  "attackChainSteps": ["1. Entry...", "2. ...", "3. ...", "4. ..."],
+  "executiveVerdict": "ONE short, plain-English sentence (max 22 words) summarizing the main risk and whether it is safe to proceed.",
+  "topTakeaway": "ONE short, plain-English sentence (max 16 words) naming the single best fix.",
+  "attackChainSteps": ["Short step 1 (max 12 words)", "Short step 2 (max 12 words)", "Short step 3 (max 12 words)", "Short step 4 (max 12 words)"],
   "dangers": [
     {
       "id": "danger-1",
-      "title": "Specific technical & plain-English danger title",
-      "category": "e.g., OWASP LLM01 / Confused Deputy / MCP Tool Poisoning / Oversharing",
+      "title": "Short, plain-English headline (max 7 words, zero jargon)",
+      "category": "Simple 2-3 word label like File Oversharing, Hidden Prompt Trick, Unapproved Edits, Data Leakage",
       "severity": "low" | "moderate" | "high" | "critical",
-      "whyDangerous": "Clear explanation of WHY this specific setup is dangerous",
-      "realisticExploitStory": "Concrete, vivid scenario of how this goes wrong in real life",
-      "affectedAsset": "Specific system or data store impacted"
+      "whyDangerous": "1 short, plain-English sentence (max 20 words) explaining why this is risky.",
+      "realisticExploitStory": "1 concrete, everyday example (max 22 words) of how this goes wrong.",
+      "affectedAsset": "Specific system or data affected"
     }
   ],
   "whiteboardNodes": [
     {
       "id": "node-actor",
-      "label": "Short node title (max 28 chars)",
-      "subtitle": "Role or system detail",
+      "label": "Short node title (max 26 chars)",
+      "subtitle": "Simple role or system",
       "zone": "actor" | "ai-runtime" | "bridge" | "target-data",
       "kind": "actor" | "ai-agent" | "mcp-bridge" | "data-system" | "threat-note",
       "riskLevel": "safe" | "low" | "moderate" | "high" | "critical",
-      "protocolOrBadge": "Short badge like OAUTH2, MCP-STDIO, GRAPH API, THREAT PIN",
-      "securityNote": "What happens here & why it matters for security",
-      "hardenedControl": "How to lock down this specific component"
+      "protocolOrBadge": "Short simple tag like USER LOGIN, SHARED KEY, API, TOP RISK",
+      "securityNote": "1 short plain-English sentence (max 14 words) on what could go wrong here",
+      "hardenedControl": "1 short plain-English sentence (max 14 words) on how to make this safe"
     }
   ],
   "whiteboardEdges": [
@@ -93,26 +93,26 @@ REQUIRED JSON SCHEMA:
       "id": "edge-1",
       "source": "must match a whiteboardNodes id",
       "target": "must match a whiteboardNodes id",
-      "label": "Short flow label (max 24 chars)",
+      "label": "Short simple flow label (max 22 chars)",
       "isAttackVector": boolean,
-      "riskReason": "Why this data/auth flow is risky",
-      "hardenedLabel": "Short label of how this flow looks once hardened"
+      "riskReason": "Short plain-English risk note",
+      "hardenedLabel": "Short simple safe flow label (max 22 chars)"
     }
   ],
   "legalOversight": {
     "status": "required" | "recommended" | "not-required",
-    "headline": "Clear verdict on whether Legal / Privacy Counsel oversight is needed",
-    "rationale": "2-3 sentences explaining legal, DPA, GDPR/AI Act, IP/copyright, or sub-processor triggers",
-    "triggeredDomains": ["Domain 1", "Domain 2"],
-    "questionsForCounsel": ["Specific question 1?", "Specific question 2?", "Specific question 3?"],
-    "requiredArtifacts": ["DPA...", "DPIA..."]
+    "headline": "Short plain-English verdict on whether Legal needs to review this",
+    "rationale": "1-2 short, plain-English sentences explaining why (privacy, vendor contract, customer data, copyright, etc.).",
+    "triggeredDomains": ["Simple topic 1", "Simple topic 2"],
+    "questionsForCounsel": ["Short plain question 1?", "Short plain question 2?", "Short plain question 3?"],
+    "requiredArtifacts": ["Simple document name 1", "Simple document name 2"]
   },
   "bestPractices": [
     {
       "id": "bp-1",
       "pillar": "Identity & Auth" | "MCP & Tool Sandboxing" | "Data & Prompt Guardrails" | "Telemetry & Kill-Switch",
-      "title": "Actionable control title",
-      "description": "Concrete implementation guidance",
+      "title": "Short plain-English action title (max 8 words)",
+      "description": "1 short plain-English sentence (max 18 words) explaining how to do it.",
       "priority": "must-have" | "recommended"
     }
   ],
@@ -120,21 +120,22 @@ REQUIRED JSON SCHEMA:
     {
       "id": "ns-1",
       "phase": "Before Prototype" | "Before Production" | "Ongoing Operations",
-      "owner": "Team responsible (e.g., Requester + IAM, Legal, AppSec)",
-      "action": "Concrete next step",
-      "deliverable": "Artifact or proof of completion"
+      "owner": "Simple team name (e.g., IT, Legal, Security, Your Team)",
+      "action": "1 short plain-English step (max 18 words)",
+      "deliverable": "Short concrete outcome"
     }
   ]
 }
 
-IMPORTANT RULES FOR OUTPUT STYLE & WHITEBOARD NODES:
-- Rely on the user's integration description ("useCaseSummary", "sourceSystem", "targetSystem", "archetype") to infer AI hosting and connector runtime details; if not specified, highlight key hosting/data-residency assumptions to verify.
-- Assume actions run autonomously (without human-in-the-loop approval) UNLESS the user explicitly describes manual review, approval, or human confirmation inside "useCaseSummary".
-- Evaluate "authDescription" carefully; if it is blank or says "not sure", treat authentication as an open risk and recommend an appropriate auth pattern.
-- Be ultra-concise, sharp, and punchy (no filler prose! Keep descriptions to 1-2 short sentences max).
-- Include 5 to 6 whiteboardNodes spanning all 4 zones ("actor", "ai-runtime", "bridge", "target-data") plus at least 1 "threat-note" node highlighting the top attack vector.
+IMPORTANT RULES FOR TONE, BREVITY & WHITEBOARD:
+- WRITE IN SIMPLE, EVERYDAY ENGLISH. Avoid security acronyms and jargon like "Confused Deputy", "BOLA", "OWASP LLM01", "ACLs", "Exfiltration", "Non-repudiation", or "Privilege Escalation". Explain things the way you would to a smart coworker outside Security.
+- Keep EVERY field super brief and easy to scan — no paragraphs, no wordiness!
+- Rely on the user's integration description ("useCaseSummary", "sourceSystem", "targetSystem", "archetype") to infer AI hosting and connector runtime details; if not specified, mention key assumptions to check.
+- Assume actions run automatically without human approval UNLESS the user explicitly describes manual review or confirmation inside "useCaseSummary".
+- Evaluate "authDescription" carefully; if blank or uncertain, flag login/permissions as an open risk and suggest a safer approach.
+- Include 5 to 6 whiteboardNodes spanning all 4 zones ("actor", "ai-runtime", "bridge", "target-data") plus 1 "threat-note" node highlighting the top risk.
 - Include 4 to 6 whiteboardEdges connecting valid node IDs.
-- Include 3 to 4 vivid, tailored items in "dangers", 4 to 5 items in "bestPractices", and 4 to 5 items in "nextSteps".`;
+- Include 3 concise items in "dangers", 4 concise items in "bestPractices", and 4 concise items in "nextSteps".`;
 }
 
 function extractJsonObject(raw: string): Record<string, unknown> {
@@ -363,12 +364,12 @@ export async function evaluateWithLLM(
     blastTier:
       parsed.blastTier ||
       (score >= 78
-        ? 'Critical Meltdown'
+        ? 'Critical Risk'
         : score >= 56
-        ? 'High Blast Radius'
+        ? 'High Risk'
         : score >= 35
-        ? 'Controlled Detonation'
-        : 'Contained Spark'),
+        ? 'Medium Risk'
+        : 'Low Risk'),
     severity:
       parsed.severity ||
       (score >= 78 ? 'critical' : score >= 56 ? 'high' : score >= 35 ? 'moderate' : 'low'),
